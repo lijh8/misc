@@ -46,6 +46,7 @@ $ sudo apt update && \
   sudo apt autoremove -y --purge && \
   sudo apt autoclean
 
+# c, c++ compilers
 $ apt search build-essential
 $ apt list build-essential
 $ apt install build-essential
