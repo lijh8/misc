@@ -544,3 +544,27 @@ std::string_view 类似于字符序列的胖指针，
 
 
 ---
+
+
+c++ primer 5th, 6.3.2
+
+Never Return a Reference or Pointer to a Local Object
+
+
+---
+
+
+简写函数模板（Abbreviated Function Template）
+在 C++20 中，如果参数列表里出现了 auto，编译器会自动把这个函数当作一个函数模板处理。
+
+void foo1(auto x) { }
+
+template<typename T>
+void foo1(T x) { }
+
+void foo2(std::integral auto x) { }
+
+template <std::integral T>
+void foo2(T x) { }
+
+---
