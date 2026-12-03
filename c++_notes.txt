@@ -597,12 +597,8 @@ int i = x;     // 有实参，拷贝初始化，不是值初始化。
 ---
 
 
-如果 c++20 modules 代码在单独的子目录，
-main 函数代码的 Makefile 需要指出 gcm.cache 目录：
-CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r../foo/gcm.cache'
-
 $ pwd
-/home/user1/Documents/hello_cpp/src/main
+/home/ljh/Documents/hello_cpp/src/main
 $ ls
 a.cpp  b.cpp  foo.cppm  main.cpp  Makefile
 $
@@ -610,9 +606,7 @@ $
 $ cat a.cpp
 module;
 #include <iostream>
-
 module foo;
-
 void a()
 {
     std::cout << __func__ << '\n';
@@ -623,9 +617,7 @@ $
 $ cat b.cpp
 module;
 #include <iostream>
-
 module foo;
-
 void b()
 {
     std::cout << __func__ << '\n';
@@ -634,29 +626,32 @@ $
 
 $ cat foo.cppm
 export module foo;
-
-export void a();
-void b();
+export {
+    void a();
+    void b();
+}
 $
 
 $ cat main.cpp
+#include <iostream>
 import foo;
-
 int main()
 {
-  a();
+    std::cout << __func__ << '\n';
+    a();
 }
 $
 
 $ cat Makefile
 # build dynamic library with -fPIC -shared
 CFLAGS   = -g # -O3 -fPIC
-CXXFLAGS = -g -std=c++26 # -O3 -fPIC
+CXXFLAGS = -g # -O3 -fPIC
 CPPFLAGS = -MMD -MP # -I../foo -DNDEBUG
 LDFLAGS  = # -L../foo -shared -static
 LDLIBS   = # -lfoo
 
-CXXFLAGS += -fmodules
+CXXFLAGS += -std=c++26 -fmodules
+CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache'
 CPPFLAGS += -Mno-modules
 
 ifneq ($(wildcard *.cpp),)
@@ -666,10 +661,9 @@ endif
 # target name is basename of one of the source files
 main: $(addsuffix .o,$(basename $(wildcard *.c *.cpp *.cppm)))
 %.o: %.cppm; $(COMPILE.cpp) $(OUTPUT_OPTION) $<
-
-main.o a.o b.o: foo.o
 main.o: a.o
 a.o: b.o
+main.o a.o b.o: foo.o
 
 -include *.d
 clean: ; rm -fr *.o *.d main gcm.cache
@@ -677,11 +671,12 @@ clean: ; rm -fr *.o *.d main gcm.cache
 $
 
 $ make && ./main
-g++ -g -std=c++26  -fmodules -MMD -MP  -Mno-modules  -c -o foo.o foo.cppm
-g++ -g -std=c++26  -fmodules -MMD -MP  -Mno-modules  -c -o b.o b.cpp
-g++ -g -std=c++26  -fmodules -MMD -MP  -Mno-modules  -c -o a.o a.cpp
-g++ -g -std=c++26  -fmodules -MMD -MP  -Mno-modules  -c -o main.o main.cpp
+g++ -g  -std=c++26 -fmodules '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache' -MMD -MP  -Mno-modules  -c -o foo.o foo.cppm
+g++ -g  -std=c++26 -fmodules '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache' -MMD -MP  -Mno-modules  -c -o b.o b.cpp
+g++ -g  -std=c++26 -fmodules '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache' -MMD -MP  -Mno-modules  -c -o a.o a.cpp
+g++ -g  -std=c++26 -fmodules '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache' -MMD -MP  -Mno-modules  -c -o main.o main.cpp
 g++    main.o a.o b.o foo.o   -o main
+main
 a
 b
 $
