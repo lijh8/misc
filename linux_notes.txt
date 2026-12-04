@@ -16,6 +16,7 @@ network:
       nameservers:
         addresses: [192.168.1.1]
 $
+$ sudo netplan apply
 
 # mirrors
 # https://launchpad.net/ubuntu/+cdmirrors
@@ -50,6 +51,15 @@ $ sudo apt update && \
 $ apt search build-essential
 $ apt list build-essential
 $ apt install build-essential
+
+# default gcc version
+$ apt list gcc
+gcc/resolute 4:15.2.0-5ubuntu1 amd64
+$
+
+# newer gcc, g++ versions
+$ apt install gcc-16 g++-16
+$ update-alternatives
 
 $ apt install apt-file
 $ apt-file update
