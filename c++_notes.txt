@@ -651,8 +651,9 @@ LDFLAGS  = # -L../foo -shared -static
 LDLIBS   = # -lfoo
 
 CXXFLAGS += -std=c++26 -fmodules
-CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache'
 CPPFLAGS += -Mno-modules
+# 如果模块代码和客户代码不在同一个目录，客户代码需要指出模块gcm.cache的位置
+CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r ./gcm.cache'
 
 ifneq ($(wildcard *.cpp),)
 CC       = $(CXX) # link with CXX for .cpp
@@ -661,8 +662,6 @@ endif
 # target name is basename of one of the source files
 main: $(addsuffix .o,$(basename $(wildcard *.c *.cpp *.cppm)))
 %.o: %.cppm; $(COMPILE.cpp) $(OUTPUT_OPTION) $<
-main.o: a.o
-a.o: b.o
 main.o a.o b.o: foo.o
 
 -include *.d
