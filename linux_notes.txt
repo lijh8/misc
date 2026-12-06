@@ -52,8 +52,14 @@ $ apt search build-essential
 $ apt list build-essential
 $ apt install build-essential
 
-# default gcc version
-$ apt list gcc
+$ apt install gdb
+$ apt install systemd-coredump
+$ coredumpctl list
+$ coredumpctl debug [PID]
+
+# default gcc, g++ version
+$ apt list gcc g++
+g++/resolute 4:15.2.0-5ubuntu1 amd64
 gcc/resolute 4:15.2.0-5ubuntu1 amd64
 $
 
@@ -63,9 +69,23 @@ $ update-alternatives
 
 $ apt install apt-file
 $ apt-file update
-$ apt-file search --package-only bin/nodejs   # which packages contain the file
-$ apt-file search --package-only nodejs       # which packages contain the file
-$ apt-file list nodejs                        # list package content
+$ apt-file search --package-only bin/gcc  # identify a file in packages
+$ apt-file list gcc-15                    # list package content
+
+$ apt-cache depends build-essential
+  Depends: gcc
+  Depends: g++
+$ apt-cache depends gcc
+  Depends: gcc-15
+$ apt-cache depends g++
+  Depends: g++-15
+$ apt list gcc-*
+  gcc-15/resolute 15.2.0-16ubuntu1 amd64
+  gcc-16/resolute 16-20260322-1ubuntu1 amd64
+$ apt list g++-*
+  g++-15/resolute 15.2.0-16ubuntu1 amd64
+  g++-16/resolute 16-20260322-1ubuntu1 amd64
+$
 
 # find by name
 $ find . -name "file.txt"
