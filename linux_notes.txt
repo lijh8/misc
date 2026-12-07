@@ -1,6 +1,23 @@
-ubuntu linux
+# debian network
+$ ls /sys/class/net/
+enp0s3
+$
+$ vi /etc/network/interfaces
+allow-hotplug enp0s3
+#iface enp0s3 inet dhcp
+iface enp0s3 inet static
+  address 192.168.1.16
+  netmask 255.255.255.0
+  gateway 192.168.1.1
+$
+$ systemctl restart networking
+$
+$ cat /etc/resolv.conf
+nameserver 192.168.1.1
+nameserver 8.8.8.8
+$
 
-# network
+# ubuntu network
 $ cat /etc/netplan/00-installer-config.yaml
 network:
   ethernets:
